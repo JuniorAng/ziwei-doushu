@@ -1,0 +1,325 @@
+/* Shared styles for /home and /me. Global tokens and .pwa-* classes live in app/pwa.css. */
+
+.orrery {
+  width: 148px;
+  height: 148px;
+  display: block;
+  margin: 0 auto;
+  color: var(--ac);
+}
+.ring { fill: none; stroke: currentColor; opacity: .28; }
+.ringStrong { fill: none; stroke: currentColor; opacity: .5; }
+.tick { stroke: currentColor; opacity: .35; }
+.star { fill: currentColor; opacity: .9; }
+.core { fill: var(--ac-bg); stroke: var(--ac); }
+
+.hero {
+  padding: 22px 18px 20px;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px solid var(--ac-bdr);
+  background:
+    radial-gradient(circle at 50% 0%, var(--ac-bg), transparent 70%),
+    var(--bg-card);
+}
+.heroTitle {
+  margin: 10px 0 6px;
+  font-family: "STSong", "Songti SC", "SimSun", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--tx-0);
+}
+.heroText {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--tx-2);
+}
+.trustRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--tx-3);
+}
+.trustRow span { display: inline-flex; align-items: center; gap: 5px; }
+.trustDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--lu);
+  display: inline-block;
+}
+
+.quickRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.quickTile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--bdr);
+  background: var(--bg-card);
+  color: var(--tx-0);
+  text-decoration: none;
+}
+.quickIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--ac);
+  background: var(--ac-bg);
+}
+.quickTile strong { display: block; font-size: 13px; font-weight: 600; }
+.quickTile small { display: block; font-size: 10.5px; color: var(--tx-3); margin-top: 2px; }
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 22px 2px 10px;
+}
+.sectionHead h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx-0);
+}
+.sectionHead small { font-size: 10px; color: var(--tx-3); font-weight: 400; }
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 16px;
+  text-align: center;
+  border-style: dashed;
+  box-shadow: none;
+}
+.emptyCard strong { font-size: 13px; color: var(--tx-1); }
+.emptyCard p { margin: 0 0 6px; font-size: 11.5px; line-height: 1.6; color: var(--tx-3); }
+
+.chartList { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.chartRow { display: flex; align-items: stretch; gap: 8px; }
+.chartCard {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--bdr);
+  background: var(--bg-card);
+  color: var(--tx-0);
+  text-decoration: none;
+}
+.chartMini {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--ac);
+  background: var(--ac-bg);
+}
+.chartBody { min-width: 0; flex: 1 1 auto; }
+.chartName { display: block; font-size: 14px; font-weight: 600; color: var(--tx-0); }
+.chartMeta {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--tx-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chartTags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chartTags span {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ac-bdr);
+  color: var(--ac);
+  background: var(--ac-bg);
+}
+.chartTags .plainTag { border-color: var(--bdr); color: var(--tx-2); background: var(--bg-1); }
+.deleteBtn {
+  flex: 0 0 auto;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--bdr);
+  background: var(--bg-card);
+  color: var(--tx-3);
+  cursor: pointer;
+}
+.deleteBtn:hover { color: #c8553f; border-color: rgba(200,85,63,.35); }
+
+.privacyNote {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 18px;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--tx-3);
+}
+.privacyNote svg { flex: 0 0 auto; margin-top: 2px; color: var(--ac); }
+
+.feedback { margin: 8px 2px 0; font-size: 12px; color: var(--tx-2); }
+
+/* ─── /me ─────────────────────────────────────────────── */
+.meCard {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+}
+.meEmblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  font-family: "STSong", "Songti SC", "SimSun", Georgia, serif;
+  font-size: 18px;
+  color: var(--ac);
+  background: var(--ac-bg);
+  border: 1px solid var(--ac-bdr);
+}
+.meCard strong { display: block; font-size: 14px; color: var(--tx-0); }
+.meCard p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--tx-3); }
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.stat { padding: 12px 14px; }
+.stat strong { display: block; font-size: 18px; color: var(--tx-0); font-weight: 700; }
+.stat span { display: block; margin-top: 2px; font-size: 11px; color: var(--tx-3); }
+
+.group {
+  margin-top: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--bdr);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 0;
+  border-top: 1px solid var(--bdr);
+  background: transparent;
+  color: var(--tx-0);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.group > :first-child { border-top: 0; }
+.row:disabled { cursor: default; opacity: 1; }
+.rowIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--ac);
+  background: var(--ac-bg);
+}
+.rowLabel { flex: 1 1 auto; min-width: 0; }
+.rowValue { font-size: 12px; color: var(--tx-3); white-space: nowrap; }
+.rowChev { color: var(--tx-3); flex: 0 0 auto; }
+.danger { color: #c8553f; }
+
+.installCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.installCard > div { flex: 1 1 auto; min-width: 0; }
+.installCard strong { display: block; font-size: 13px; color: var(--tx-0); }
+.installCard p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--tx-3); }
+.installHint {
+  margin: 8px 4px 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--tx-3);
+}
+
+.appearance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--bdr);
+}
+.seg { flex: 0 0 auto; width: min(220px, 100%); }
+.seg button { min-height: 44px; }
+.touchBtn { min-height: 44px; }
+.appearance > span:not(.rowIcon) { flex: 1 1 auto; font-size: 13px; color: var(--tx-0); }
+
+.versionFoot {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 10.5px;
+  line-height: 1.8;
+  color: var(--tx-3);
+}
+
+.confirmRow {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--bdr);
+}
+.confirmRow button { flex: 1 1 0; }
+.dangerBtn { color: #c8553f; border-color: rgba(200,85,63,.35); }
+.installSection { margin-top: 10px; }
+
+.authNote { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; }
+.authNote a { flex: 0 0 auto; }
+.authCard { margin-bottom: 12px; padding: 14px 16px; }
+.authText { margin: 0; font-size: 12px; color: var(--tx-3); }
+.authRow { display: flex; align-items: center; gap: 12px; }
+.authBody { flex: 1 1 auto; min-width: 0; }
+.authBody strong { display: block; font-size: 13px; color: var(--tx-0); overflow-wrap: anywhere; }
+.authBody p { margin: 3px 0 0; font-size: 11.5px; color: var(--tx-3); }
+.authForm { display: flex; flex-direction: column; gap: 10px; }
+.authHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.authHead strong { font-size: 13px; color: var(--tx-0); }
+.authSeg { width: min(180px, 100%); }
+.authSeg button { min-height: 36px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--tx-2); }
+.authHint { margin: 0; font-size: 11px; line-height: 1.6; color: var(--tx-3); }
+.rowHint { display: block; margin-top: 2px; font-size: 11px; color: var(--tx-3); }

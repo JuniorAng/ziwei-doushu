@@ -1,70 +1,23 @@
-'use client';
-
 /**
- * 古籍库搜索框 — client component
+ * 古籍库搜索框 — 普通 GET 表单，提交到 /library/search?q=xxx
  *
- * 输入 → 实时搜索 → 跳转 /library/search?q=xxx
+ * 无客户端状态，Enter 直接提交，走标准导航。
  */
 
-import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
-
-export default function LibrarySearch() {
-  const [q, setQ] = useState('');
-  const [isPending, startTransition] = useTransition();
-  const router = useRouter();
-
-  const submit = () => {
-    const query = q.trim();
-    if (!query) return;
-    startTransition(() => {
-      router.push(`/library/search?q=${encodeURIComponent(query)}`);
-    });
-  };
-
+export default function LibrarySearch({ defaultValue = '' }: { defaultValue?: string }) {
   return (
-    <div style={{
-      display: 'flex',
-      gap: '8px',
-      padding: '6px',
-      background: 'var(--bg-card)',
-      border: '1px solid rgba(184,146,42,0.3)',
-      borderRadius: '12px',
-      boxShadow: '0 4px 16px rgba(184,146,42,0.08)',
-    }}>
+    <form action="/library/search" method="GET" role="search" className="pwa-card" style={{ display: 'flex', gap: '8px', padding: '6px' }}>
       <input
-        value={q}
-        onChange={e => setQ(e.target.value)}
-        onKeyDown={e => e.key === 'Enter' && submit()}
+        type="search"
+        name="q"
+        required
+        defaultValue={defaultValue}
         placeholder="搜索古籍原文，如：七杀朝斗 / 双禄朝垣 / 化忌"
-        style={{
-          flex: 1,
-          padding: '10px 14px',
-          border: 'none',
-          outline: 'none',
-          fontSize: '14px',
-          color: 'var(--tx-0)',
-          background: 'transparent',
-        }}
+        aria-label="搜索古籍原文"
+        className="pwa-input"
+        style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', minHeight: '40px' }}
       />
-      <button
-        onClick={submit}
-        disabled={isPending || !q.trim()}
-        style={{
-          padding: '10px 22px',
-          borderRadius: '8px',
-          border: 'none',
-          background: 'linear-gradient(135deg, #d4a948 0%, #b8922a 100%)',
-          color: 'white',
-          fontSize: '13px',
-          fontWeight: 600,
-          letterSpacing: '0.15em',
-          cursor: q.trim() ? 'pointer' : 'not-allowed',
-          opacity: q.trim() ? 1 : 0.5,
-        }}
-      >
-        {isPending ? '…' : '搜索'}
-      </button>
-    </div>
+      <button type="submit" className="pwa-btn pwa-btn-gold pwa-btn-sm">搜索</button>
+    </form>
   );
 }

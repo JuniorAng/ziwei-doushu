@@ -2,24 +2,34 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ZiweiChart, Palace } from '@/lib/ziwei/types';
-import type { TimeView } from './TimeNav';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
-  hidden?: boolean; // don't show user bubble for auto/topic messages
-}
-
-interface SelectedSiHua {
-  starName: string;
-  siHua: string;
-  view: TimeView;
+  hidden?: boolean; // don't show user bubble for topic messages
 }
 
 interface InsightPanelProps {
   chart: ZiweiChart;
-  selectedPalace?: Palace | null;
-  selectedSiHua?: SelectedSiHua | null;
+  palaceInsightRequest?: { palace: Palace } | null;
+}
+
+// 服务端错误统一为 {error} JSON；只有无 JSON 错误体的 404 才视为接口缺失
+class ApiRequestError extends Error {
+  missing: boolean;
+  constructor(message: string, missing = false) {
+    super(message);
+    this.missing = missing;
+  }
+}
+
+async function toApiError(res: Response): Promise<ApiRequestError> {
+  const body: unknown = await res.json().catch(() => null);
+  if (body && typeof body === 'object' && 'error' in body && typeof body.error === 'string' && body.error) {
+    return new ApiRequestError(body.error);
+  }
+  if (res.status === 404) return new ApiRequestError('api-missing', true);
+  return new ApiRequestError(`请求失败（HTTP ${res.status}）`);
 }
 
 const TOPICS = [
@@ -182,51 +192,59 @@ function AiContent({ text, streaming }: { text: string; streaming?: boolean }) {
   );
 }
 
-export default function InsightPanel({ chart, selectedPalace, selectedSiHua }: InsightPanelProps) {
+export default function InsightPanel({ chart, palaceInsightRequest }: InsightPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [atBottom, setAtBottom] = useState(true);
   const [activeTopic, setActiveTopic] = useState<string>('overview');
   const messagesRef = useRef<Message[]>([]); // always-current copy for closures
   const loadingRef = useRef(false);
-  const autoLoaded = useRef(false);
-  const lastPalaceBranch = useRef<number | undefined>(undefined);
-  const lastSiHuaKey = useRef<string | undefined>(undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const followRef = useRef(true);
+  const touchYRef = useRef<number | null>(null);
 
   // Keep refs in sync
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { loadingRef.current = loading; }, [loading]);
 
-  // Auto-scroll
+  // Follow new output only while the reader stays at the bottom.
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    const el = scrollRef.current;
+    if (!el || !followRef.current) return;
+    el.scrollTop = el.scrollHeight;
   }, [messages]);
 
-  // Auto-generate 命格总览 on mount
-  useEffect(() => {
-    if (autoLoaded.current) return;
-    autoLoaded.current = true;
-    sendMessage(TOPIC_PROMPTS.overview, true);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    followRef.current = nearBottom;
+    setAtBottom(nearBottom);
+  };
 
-  // Inject palace analysis when palace selected
-  useEffect(() => {
-    if (!selectedPalace || selectedPalace.branch === lastPalaceBranch.current) return;
-    lastPalaceBranch.current = selectedPalace.branch;
+  const scrollToBottom = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    followRef.current = true;
+    setAtBottom(true);
+    el.scrollTop = el.scrollHeight;
+  };
 
-    const majorStars = selectedPalace.stars.filter(s => s.type === 'major');
+  // Palace analysis runs only when the reader explicitly requests it from the palace sheet.
+  useEffect(() => {
+    if (!palaceInsightRequest) return;
+    const { palace } = palaceInsightRequest;
+    const majorStars = palace.stars.filter(s => s.type === 'major');
     const starDesc = majorStars.length > 0
       ? majorStars.map(s => `${s.name}${s.siHua ? '化' + s.siHua : ''}`).join('、')
       : '空宫（借对宫）';
-    const role = PALACE_ROLES[selectedPalace.name] ?? '';
+    const role = PALACE_ROLES[palace.name] ?? '';
 
-    const prompt = `请重点分析【${selectedPalace.name}】（主管：${role}），该宫主星为${starDesc}，按以下结构输出：
+    const prompt = `请重点分析【${palace.name}】（主管：${role}），该宫主星为${starDesc}，按以下结构输出：
 
 **【宫位定性】**
-${selectedPalace.name}在命盘中的意义，以及这种星曜配置的整体判断。
+${palace.name}在命盘中的意义，以及这种星曜配置的整体判断。
 
 **【主星解读】**
 主星在此宫的倪海厦体系解读，引用具体观点。
@@ -238,41 +256,7 @@ ${selectedPalace.name}在命盘中的意义，以及这种星曜配置的整体�
 基于此宫的具体建议。`;
 
     sendMessage(prompt, true);
-  }, [selectedPalace]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // 注入四化飞化分析
-  useEffect(() => {
-    if (!selectedSiHua) return;
-    const key = `${selectedSiHua.starName}-${selectedSiHua.siHua}-${selectedSiHua.view}`;
-    if (key === lastSiHuaKey.current) return;
-    lastSiHuaKey.current = key;
-
-    // 找出该星所在宫位
-    const palaceOfStar = chart.palaces.find(p =>
-      p.stars.some(s => s.name === selectedSiHua.starName)
-    );
-    const palaceName = palaceOfStar?.name ?? '未知宫位';
-    const viewLabel = selectedSiHua.view === 'daxian' ? '大限' : '流年';
-
-    const prompt = `请分析【${viewLabel}${selectedSiHua.starName}化${selectedSiHua.siHua}】的飞化影响，按以下结构输出：
-
-**【化${selectedSiHua.siHua}基本含义】**
-化${selectedSiHua.siHua}在倪海厦体系中的核心含义，以及${selectedSiHua.starName}化${selectedSiHua.siHua}的特殊含义。
-
-**【落宫影响】**
-${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，该宫主管的领域受到何种影响，倪师如何解读。
-
-**【三方四正飞化路径】**
-化${selectedSiHua.siHua}入${palaceName}后，对其三方四正（对宫、两个三合宫）的联动影响。
-
-**【当前运势影响】**
-在${viewLabel}时间维度下，此化${selectedSiHua.siHua}对命主近期运势的具体影响。
-
-**【实际建议】**
-基于此四化的具体可操作建议。`;
-
-    sendMessage(prompt, true);
-  }, [selectedSiHua]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [palaceInsightRequest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const streamResponse = async (apiMessages: { role: 'user' | 'assistant'; content: string }[]) => {
     try {
@@ -281,21 +265,21 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chart, messages: apiMessages }),
       });
-      if (res.status === 404) throw new Error('api-missing');
-      if (!res.ok) throw new Error('请求失败');
-      if (!res.body) throw new Error('无响应流');
+      if (!res.ok) throw await toApiError(res);
+      if (!res.body) throw new ApiRequestError('无响应流');
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let assistantText = '';
-
-      setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+      let pendingLine = '';
 
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
-        const chunk = decoder.decode(value, { stream: true });
-        for (const line of chunk.split('\n')) {
+        pendingLine += decoder.decode(value, { stream: !done });
+        const lines = pendingLine.split('\n');
+        pendingLine = done ? '' : (lines.pop() ?? '');
+        for (const rawLine of lines) {
+          const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
           if (!line.startsWith('data: ')) continue;
           const data = line.slice(6);
           if (data === '[DONE]') break;
@@ -309,10 +293,28 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
             });
           } catch { /* skip */ }
         }
+        if (done) break;
       }
     } catch (e) {
-      const missing = e instanceof Error && e.message === 'api-missing';
-      setMessages(prev => [...prev, { role: 'assistant', content: missing ? '开源版不含 AI 解读接口（/api/interpret），需要你自己实现后才能用，详见 README「快速开始」。排盘本身不需要任何 API Key。' : '解读失败，请稍后重试。' }]);
+      const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+      const networkDown = e instanceof TypeError; // fetch 网络失败才会抛 TypeError
+      const content = e instanceof ApiRequestError && e.missing
+        ? 'AI 解读接口不可用（/api/interpret 返回 404）。排盘本身不需要任何 API Key。'
+        : e instanceof ApiRequestError
+          ? e.message
+          : offline || networkDown
+            ? '离线模式：AI 解读需联网。排盘与本地数据不受影响。'
+            : '解读失败，请稍后重试。';
+      setMessages(prev => {
+        const updated = [...prev];
+        const last = updated[updated.length - 1];
+        if (last?.role === 'assistant' && !last.content) {
+          updated[updated.length - 1] = { ...last, content };
+        } else {
+          updated.push({ role: 'assistant', content });
+        }
+        return updated;
+      });
     } finally {
       setLoading(false);
       loadingRef.current = false;
@@ -331,7 +333,10 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
       content: m.content,
     }));
 
-    setMessages(prev => [...prev, userMsg]);
+    followRef.current = true;
+    setAtBottom(true);
+    // Show the thinking state immediately, before the model sends its first token.
+    setMessages(prev => [...prev, userMsg, { role: 'assistant', content: '' }]);
     setInput('');
     streamResponse(apiMessages);
   };
@@ -374,62 +379,144 @@ ${selectedSiHua.starName}化${selectedSiHua.siHua}落在【${palaceName}】，�
       </div>
 
       {/* ── Messages ── */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 min-h-0">
+      <div className="relative flex-1 min-h-0">
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          onWheel={(e) => {
+            if (e.deltaY < 0 && e.currentTarget.scrollHeight > e.currentTarget.clientHeight) {
+              followRef.current = false;
+              setAtBottom(false);
+            }
+          }}
+          onTouchStart={(e) => { touchYRef.current = e.touches[0]?.clientY ?? null; }}
+          onTouchMove={(e) => {
+            const y = e.touches[0]?.clientY;
+            if (
+              touchYRef.current !== null && y !== undefined && y > touchYRef.current
+              && e.currentTarget.scrollHeight > e.currentTarget.clientHeight
+            ) {
+              followRef.current = false;
+              setAtBottom(false);
+            }
+            touchYRef.current = y ?? null;
+          }}
+          className="h-full overflow-y-auto overscroll-contain min-h-0 p-4 space-y-4"
+        >
 
-        {/* Loading state before first message */}
-        {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="text-4xl mb-3" style={{ color: 'var(--t-gold)', opacity: 0.1 }}>✦</div>
-            <p className="text-[10px] animate-pulse" style={{ color: 'var(--t-faint)' }}>命格解读生成中…</p>
-          </div>
-        )}
+          {messages.length === 0 && (
+            <div className="flex flex-col items-center justify-center h-full text-center px-4">
+              <div className="text-4xl mb-3" style={{ color: 'var(--t-gold)', opacity: 0.14 }}>✦</div>
+              <p className="text-[11px] mb-1" style={{ color: 'var(--t-text2)' }}>AI 解读按需生成</p>
+              <p className="text-[10px] leading-relaxed mb-3" style={{ color: 'var(--t-faint)' }}>
+                选择上方主题、输入问题，或在宫位详情中点击「看本宫解读」开始。
+              </p>
+              <button
+                type="button"
+                onClick={() => handleTopicClick('overview')}
+                disabled={loading}
+                className="pwa-btn pwa-btn-gold pwa-btn-sm"
+              >
+                生成命格总览
+              </button>
+            </div>
+          )}
 
-        <AnimatePresence initial={false}>
-          {messages.map((msg, i) => {
-            if (msg.role === 'user' && msg.hidden) return null;
+          <AnimatePresence initial={false}>
+            {messages.map((msg, i) => {
+              if (msg.role === 'user' && msg.hidden) return null;
 
-            if (msg.role === 'user') {
+              if (msg.role === 'user') {
+                return (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex justify-end"
+                  >
+                    <div
+                      className="max-w-[85%] rounded-xl px-3 py-2 text-[11px]"
+                      style={{
+                        background: 'rgba(212,168,67,0.08)',
+                        border: '1px solid rgba(212,168,67,0.18)',
+                        color: 'var(--t-gold)',
+                      }}
+                    >
+                      {msg.content}
+                    </div>
+                  </motion.div>
+                );
+              }
+
+              // Assistant message
+              const isLastMsg = i === messages.length - 1;
+              const isPending = loading && isLastMsg;
               return (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex justify-end"
                 >
                   <div
-                    className="max-w-[85%] rounded-xl px-3 py-2 text-[11px]"
-                    style={{
-                      background: 'rgba(212,168,67,0.08)',
-                      border: '1px solid rgba(212,168,67,0.18)',
-                      color: 'var(--t-gold)',
-                    }}
+                    className="text-[9px] tracking-widest mb-2 flex items-center gap-1.5"
+                    style={{ color: 'var(--t-faint)' }}
                   >
-                    {msg.content}
+                    <span style={{ color: 'var(--t-gold)', opacity: 0.4 }}>✦</span>
+                    命理解读
+                    {isPending && msg.content && (
+                      <span className="flex items-center gap-1 text-[9px]" style={{ color: 'var(--t-gold)' }}>
+                        <span
+                          className="inline-block w-2 h-2 rounded-full border border-current border-t-transparent animate-spin"
+                        />
+                        生成中
+                      </span>
+                    )}
                   </div>
+                  {isPending && !msg.content ? (
+                    <div className="flex items-center gap-2.5 py-1" role="status" aria-live="polite">
+                      <span
+                        className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin flex-shrink-0"
+                        style={{ color: 'var(--t-gold)' }}
+                      />
+                      <span className="space-y-0.5">
+                        <span className="block text-[11px]" style={{ color: 'var(--t-text2)' }}>
+                          AI 模型正在思考…
+                        </span>
+                        <span className="block text-[9px]" style={{ color: 'var(--t-faint)' }}>
+                          正在结合命盘分析，请稍候
+                        </span>
+                      </span>
+                    </div>
+                  ) : (
+                    <AiContent text={msg.content} streaming={isPending} />
+                  )}
                 </motion.div>
               );
-            }
+            })}
+          </AnimatePresence>
+        </div>
 
-            // Assistant message
-            const isLastMsg = i === messages.length - 1;
-            return (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <div
-                  className="text-[9px] tracking-widest mb-2 flex items-center gap-1.5"
-                  style={{ color: 'var(--t-faint)' }}
-                >
-                  <span style={{ color: 'var(--t-gold)', opacity: 0.4 }}>✦</span>
-                  命理解读
-                </div>
-                <AiContent text={msg.content} streaming={loading && isLastMsg} />
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
+        {!atBottom && (
+          <button
+            type="button"
+            onClick={scrollToBottom}
+            className="absolute left-1/2 bottom-3 z-10 -translate-x-1/2 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-medium shadow-lg transition-colors"
+            style={{
+              background: 'var(--t-card)',
+              border: '1px solid rgba(212,168,67,0.4)',
+              color: 'var(--t-gold)',
+            }}
+          >
+            {loading && (
+              <span
+                className="inline-block w-1.5 h-1.5 rounded-full animate-pulse"
+                style={{ background: 'var(--t-gold)' }}
+              />
+            )}
+            {loading ? 'AI 生成中 · 回到底部' : '回到底部'}
+            <span aria-hidden>↓</span>
+          </button>
+        )}
       </div>
 
       {/* ── Input ── */}

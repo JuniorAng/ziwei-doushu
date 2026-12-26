@@ -12,6 +12,24 @@ interface ChatPanelProps {
   chart: ZiweiChart;
 }
 
+// 服务端错误统一为 {error} JSON；只有无 JSON 错误体的 404 才视为接口缺失
+class ApiRequestError extends Error {
+  missing: boolean;
+  constructor(message: string, missing = false) {
+    super(message);
+    this.missing = missing;
+  }
+}
+
+async function toApiError(res: Response): Promise<ApiRequestError> {
+  const body: unknown = await res.json().catch(() => null);
+  if (body && typeof body === 'object' && 'error' in body && typeof body.error === 'string' && body.error) {
+    return new ApiRequestError(body.error);
+  }
+  if (res.status === 404) return new ApiRequestError('api-missing', true);
+  return new ApiRequestError(`请求失败（HTTP ${res.status}）`);
+}
+
 const PRESET_QUESTIONS = [
   '我的整体命格如何？性格特点是什么？',
   '我的感情婚姻运势如何？',
@@ -25,18 +43,39 @@ export default function ChatPanel({ chart }: ChatPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [atBottom, setAtBottom] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const followRef = useRef(true);
+  const touchYRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    const el = scrollRef.current;
+    if (!el || !followRef.current) return;
+    el.scrollTop = el.scrollHeight;
   }, [messages]);
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    followRef.current = nearBottom;
+    setAtBottom(nearBottom);
+  };
+
+  const scrollToBottom = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    followRef.current = true;
+    setAtBottom(true);
+    el.scrollTop = el.scrollHeight;
+  };
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || loading) return;
     const userMsg: Message = { role: 'user', content: text };
-    setMessages(prev => [...prev, userMsg]);
+    followRef.current = true;
+    setAtBottom(true);
+    setMessages(prev => [...prev, userMsg, { role: 'assistant', content: '' }]);
     setInput('');
     setLoading(true);
 
@@ -47,22 +86,21 @@ export default function ChatPanel({ chart }: ChatPanelProps) {
         body: JSON.stringify({ chart, messages: [...messages, userMsg] }),
       });
 
-      if (res.status === 404) throw new Error('api-missing');
-      if (!res.ok) throw new Error('请求失败');
-      if (!res.body) throw new Error('无响应流');
+      if (!res.ok) throw await toApiError(res);
+      if (!res.body) throw new ApiRequestError('无响应流');
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let assistantText = '';
-
-      setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+      let pendingLine = '';
 
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split('\n');
-        for (const line of lines) {
+        pendingLine += decoder.decode(value, { stream: !done });
+        const lines = pendingLine.split('\n');
+        pendingLine = done ? '' : (lines.pop() ?? '');
+        for (const rawLine of lines) {
+          const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
           if (line.startsWith('data: ')) {
             const data = line.slice(6);
             if (data === '[DONE]') break;
@@ -78,13 +116,28 @@ export default function ChatPanel({ chart }: ChatPanelProps) {
             } catch { /* skip */ }
           }
         }
+        if (done) break;
       }
     } catch (e) {
-      const missing = e instanceof Error && e.message === 'api-missing';
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: missing ? '开源版不含 AI 解读接口（/api/interpret），需要你自己实现后才能用，详见 README「快速开始」。排盘本身不需要任何 API Key。' : '解读失败，请检查API配置或稍后重试。',
-      }]);
+      const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+      const networkDown = e instanceof TypeError;
+      const content = e instanceof ApiRequestError && e.missing
+        ? 'AI 解读接口不可用（/api/interpret 返回 404）。排盘本身不需要任何 API Key。'
+        : e instanceof ApiRequestError
+          ? e.message
+          : offline || networkDown
+            ? '离线模式：AI 解读需联网。排盘与本地数据不受影响。'
+            : '解读失败，请稍后重试。';
+      setMessages(prev => {
+        const updated = [...prev];
+        const last = updated[updated.length - 1];
+        if (last?.role === 'assistant' && !last.content) {
+          updated[updated.length - 1] = { ...last, content };
+        } else {
+          updated.push({ role: 'assistant', content });
+        }
+        return updated;
+      });
     } finally {
       setLoading(false);
     }
@@ -99,50 +152,114 @@ export default function ChatPanel({ chart }: ChatPanelProps) {
       </div>
 
       {/* 消息列表 */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0">
-        {messages.length === 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-8">
-            <div className="text-4xl mb-3" style={{ color: 'var(--t-gold)', opacity: 0.15 }}>✦</div>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--t-faint)' }}>
-              命盘已生成，可直接提问<br />
-              或从下方选择常见问题开始解读
-            </p>
-          </motion.div>
-        )}
-
-        <AnimatePresence>
-          {messages.map((msg, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              <div
-                className="max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed"
-                style={msg.role === 'user' ? {
-                  background: 'rgba(212,168,67,0.1)',
-                  border: '1px solid rgba(212,168,67,0.2)',
-                  color: 'var(--t-gold)',
-                } : {
-                  background: 'var(--t-card)',
-                  border: '1px solid var(--t-border)',
-                  color: 'var(--t-text)',
-                }}
-              >
-                {msg.role === 'assistant' && (
-                  <div className="text-[10px] mb-1" style={{ color: 'var(--t-faint)' }}>命理师 ·</div>
-                )}
-                <div className="whitespace-pre-wrap text-xs leading-relaxed">
-                  {msg.content}
-                  {loading && i === messages.length - 1 && msg.role === 'assistant' && (
-                    <span className="inline-block w-1.5 h-3 ml-0.5 animate-pulse" style={{ background: 'var(--t-gold)', opacity: 0.6 }} />
-                  )}
-                </div>
-              </div>
+      <div className="relative flex-1 min-h-0">
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          onWheel={(e) => {
+            if (e.deltaY < 0 && e.currentTarget.scrollHeight > e.currentTarget.clientHeight) {
+              followRef.current = false;
+              setAtBottom(false);
+            }
+          }}
+          onTouchStart={(e) => { touchYRef.current = e.touches[0]?.clientY ?? null; }}
+          onTouchMove={(e) => {
+            const y = e.touches[0]?.clientY;
+            if (
+              touchYRef.current !== null && y !== undefined && y > touchYRef.current
+              && e.currentTarget.scrollHeight > e.currentTarget.clientHeight
+            ) {
+              followRef.current = false;
+              setAtBottom(false);
+            }
+            touchYRef.current = y ?? null;
+          }}
+          className="h-full overflow-y-auto min-h-0 p-4 space-y-3"
+        >
+          {messages.length === 0 && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-8">
+              <div className="text-4xl mb-3" style={{ color: 'var(--t-gold)', opacity: 0.15 }}>✦</div>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--t-faint)' }}>
+                命盘已生成，可直接提问<br />
+                或从下方选择常见问题开始解读
+              </p>
             </motion.div>
-          ))}
-        </AnimatePresence>
+          )}
+
+          <AnimatePresence>
+            {messages.map((msg, i) => {
+              const isPending = loading && i === messages.length - 1 && msg.role === 'assistant';
+              return (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div
+                    className="max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed"
+                    style={msg.role === 'user' ? {
+                      background: 'rgba(212,168,67,0.1)',
+                      border: '1px solid rgba(212,168,67,0.2)',
+                      color: 'var(--t-gold)',
+                    } : {
+                      background: 'var(--t-card)',
+                      border: '1px solid var(--t-border)',
+                      color: 'var(--t-text)',
+                    }}
+                  >
+                    {msg.role === 'assistant' && (
+                      <div className="text-[10px] mb-1 flex items-center gap-1.5" style={{ color: 'var(--t-faint)' }}>
+                        命理师
+                        {isPending && msg.content && (
+                          <span className="flex items-center gap-1" style={{ color: 'var(--t-gold)' }}>
+                            <span className="inline-block w-2 h-2 rounded-full border border-current border-t-transparent animate-spin" />
+                            生成中
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {isPending && !msg.content ? (
+                      <div className="flex items-center gap-2 py-1" role="status" aria-live="polite">
+                        <span
+                          className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin flex-shrink-0"
+                          style={{ color: 'var(--t-gold)' }}
+                        />
+                        <span className="text-xs" style={{ color: 'var(--t-text2)' }}>AI 模型正在思考…</span>
+                      </div>
+                    ) : (
+                      <div className="whitespace-pre-wrap text-xs leading-relaxed">
+                        {msg.content}
+                        {isPending && (
+                          <span className="inline-block w-1.5 h-3 ml-0.5 animate-pulse" style={{ background: 'var(--t-gold)', opacity: 0.6 }} />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
+
+        {!atBottom && (
+          <button
+            type="button"
+            onClick={scrollToBottom}
+            className="absolute left-1/2 bottom-3 z-10 -translate-x-1/2 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-medium shadow-lg"
+            style={{
+              background: 'var(--t-card)',
+              border: '1px solid rgba(212,168,67,0.4)',
+              color: 'var(--t-gold)',
+            }}
+          >
+            {loading && (
+              <span className="inline-block w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: 'var(--t-gold)' }} />
+            )}
+            {loading ? 'AI 生成中 · 回到底部' : '回到底部'}
+            <span aria-hidden>↓</span>
+          </button>
+        )}
       </div>
 
       {/* 预设问题 */}

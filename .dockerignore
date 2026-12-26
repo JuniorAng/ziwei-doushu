@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.github
+.vercel
+.env*
+!.env.example
+docs/mockups
+*.tsbuildinfo
+public/sw-precache.js

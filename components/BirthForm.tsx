@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { BirthInfo } from '@/lib/ziwei/types';
 import { SHICHEN } from '@/lib/ziwei/constants';
 import { useTheme } from '@/components/ThemeProvider';
-import { PROVINCES } from '@/lib/ziwei/cities';
+import { PROVINCES, type BirthCountry } from '@/lib/ziwei/cities';
 import { formToBirthInfo, formToTrueSolarTime } from '@/lib/ziwei/share';
 import { BIRTH_YEAR_MAX, BIRTH_YEAR_MIN, birthYearOptions, isBirthYearInRange } from '@/lib/ziwei/birth-year';
 
@@ -32,6 +32,12 @@ interface BirthFormProps {
 }
 
 const SHICHEN_NAMES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+const BIRTH_COUNTRIES: BirthCountry[] = ['中国', '马来西亚', '新加坡'];
+const COUNTRY_REGIONS: Record<BirthCountry, typeof PROVINCES> = {
+  中国: PROVINCES.filter(p => (p.country ?? '中国') === '中国'),
+  马来西亚: PROVINCES.filter(p => p.country === '马来西亚'),
+  新加坡: PROVINCES.filter(p => p.country === '新加坡'),
+};
 
 /** 检查日期是否合法 */
 function isValidDate(y: number, m: number, d: number): boolean {
@@ -58,6 +64,10 @@ export default function BirthForm({ onSubmit, loading, initialData, onFormSave, 
     gender: initialData?.gender ?? 'male',
   });
 
+  const [country, setCountry] = useState<BirthCountry>(
+    () => PROVINCES.find(p => p.name === initialData?.province)?.country ?? '中国',
+  );
+  const hasRegionSelect = country !== '新加坡';
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
@@ -112,6 +122,17 @@ export default function BirthForm({ onSubmit, loading, initialData, onFormSave, 
         form.gender === 'male' ? '男' : '女',
       ].filter(Boolean).join(' · ')
     : '';
+
+  const handleCountry = (next: BirthCountry) => {
+    setCountry(next);
+    if (next !== '新加坡') {
+      setForm({ ...form, province: '', city: '', longitude: 120 });
+      return;
+    }
+    const provData = COUNTRY_REGIONS['新加坡'][0];
+    const firstCity = provData?.cities[0];
+    setForm({ ...form, province: provData?.name || '新加坡', city: firstCity?.name || '', longitude: firstCity?.longitude ?? 120 });
+  };
 
   const handleProvince = (prov: string) => {
     const provData = PROVINCES.find(p => p.name === prov);
@@ -187,6 +208,23 @@ export default function BirthForm({ onSubmit, loading, initialData, onFormSave, 
   }
 
   const showErr = (field: string) => touched[field] || submitAttempted;
+
+  const citySelect = (
+    <select
+      aria-label="城市"
+      value={form.city}
+      onChange={e => handleCity(e.target.value)}
+      disabled={!form.province}
+      style={{ ...inputStyle, opacity: form.province ? 1 : 0.45 }}
+      onFocus={e => { e.target.style.borderColor = focusBorder; }}
+      onBlur={e => { e.target.style.borderColor = inputBorder; }}
+    >
+      <option value="">{form.province ? '城市' : (hasRegionSelect ? (country === '中国' ? '先选省份' : '先选州属') : '先选国家')}</option>
+      {cityList.map(c => (
+        <option key={c.name} value={c.name}>{c.name}</option>
+      ))}
+    </select>
+  );
 
   return (
     <motion.form
@@ -281,30 +319,33 @@ export default function BirthForm({ onSubmit, loading, initialData, onFormSave, 
         <label style={{ display: 'block', fontSize: '11px', color: labelClr, marginBottom: '6px', letterSpacing: '0.05em' }}>出生地点（用于真太阳时校正）</label>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
           <select
-            value={form.province}
-            onChange={e => handleProvince(e.target.value)}
+            aria-label="国家或地区"
+            value={country}
+            onChange={e => handleCountry(e.target.value as BirthCountry)}
             style={inputStyle}
             onFocus={e => { e.target.style.borderColor = focusBorder; }}
             onBlur={e => { e.target.style.borderColor = inputBorder; }}
           >
-            <option value="">省份 / 直辖市</option>
-            {PROVINCES.map(p => (
-              <option key={p.name} value={p.name}>{p.name}</option>
+            {BIRTH_COUNTRIES.map(c => (
+              <option key={c} value={c}>{c}</option>
             ))}
           </select>
-          <select
-            value={form.city}
-            onChange={e => handleCity(e.target.value)}
-            disabled={!form.province}
-            style={{ ...inputStyle, opacity: form.province ? 1 : 0.45 }}
-            onFocus={e => { e.target.style.borderColor = focusBorder; }}
-            onBlur={e => { e.target.style.borderColor = inputBorder; }}
-          >
-            <option value="">{form.province ? '城市' : '先选省份'}</option>
-            {cityList.map(c => (
-              <option key={c.name} value={c.name}>{c.name}</option>
-            ))}
-          </select>
+          {hasRegionSelect ? (
+            <select
+              aria-label={country === '中国' ? '省份或地区' : '州属或联邦直辖区'}
+              value={form.province}
+              onChange={e => handleProvince(e.target.value)}
+              style={inputStyle}
+              onFocus={e => { e.target.style.borderColor = focusBorder; }}
+              onBlur={e => { e.target.style.borderColor = inputBorder; }}
+            >
+              <option value="">{country === '中国' ? '省份 / 地区' : '州属 / 联邦直辖区'}</option>
+              {COUNTRY_REGIONS[country].map(p => (
+                <option key={p.name} value={p.name}>{p.name}</option>
+              ))}
+            </select>
+          ) : citySelect}
+          {hasRegionSelect && <div style={{ gridColumn: '1 / -1' }}>{citySelect}</div>}
         </div>
         <AnimatePresence mode="wait">
           {form.province ? (
@@ -333,7 +374,7 @@ export default function BirthForm({ onSubmit, loading, initialData, onFormSave, 
 
       {/* ── 出生时间 ── */}
       <div style={{ marginBottom: '16px' }}>
-        <label style={{ display: 'block', fontSize: '11px', color: labelClr, marginBottom: '6px', letterSpacing: '0.05em' }}>出生时间（北京时间）</label>
+        <label style={{ display: 'block', fontSize: '11px', color: labelClr, marginBottom: '6px', letterSpacing: '0.05em' }}>出生时间（当地时间，UTC+8）</label>
         <div style={{ borderRadius: '14px', padding: '12px', background: panelBg, border: `1px solid ${panelBorder}`, opacity: form.unknownTime ? 0.45 : 1, pointerEvents: form.unknownTime ? 'none' : 'auto', transition: 'opacity 0.2s' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
             <select

@@ -4,6 +4,8 @@
 
 /* ─── 2.0 设计系统 Token ─────────────────────────────────── */
 :root {
+  color-scheme: light;
+
   /* 字体 */
   --font: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Segoe UI', sans-serif;
   --font-mono: 'SF Mono', 'Menlo', 'Noto Sans Mono', 'Consolas', monospace;
@@ -60,6 +62,7 @@
 
 /* ─── 暗色模式 Token 覆盖 ──────────────────────────────── */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-0: #020810;
   --bg-1: #0a1020;
   --bg-2: #141e30;
@@ -430,7 +433,9 @@ body {
   @page { margin: 1.2cm; size: A4 landscape; }
 }
 
-/* 原生下拉框（年 / 月 / 日 / 时辰 / 省市）：深色主题下选项列表用实色底。
-   select 本身是半透明底 + 浅色字，Windows 上原生下拉列表是白底，浅灰字配白底看不清（#14） */
+/* 原生下拉框（年 / 月 / 日 / 时辰 / 省市）：明暗主题都显式指定选项底色与文字色，
+   避免 Windows 原生下拉列表跟随系统深浅色时，浅色字配浅底看不清（#14） */
+select { color: var(--tx-1); }
+select option { background-color: var(--bg-0); color: var(--tx-1); }
 [data-theme="dark"] select { color-scheme: dark; }
 [data-theme="dark"] select option { background-color: var(--bg-2); color: var(--tx-1); }

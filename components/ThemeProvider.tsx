@@ -2,46 +2,65 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 export type Theme = 'dark' | 'light';
+export type ThemeSetting = Theme | 'system';
 
 const ThemeContext = createContext<{
   theme: Theme;
+  setting: ThemeSetting;
   toggle: () => void;
-}>({ theme: 'dark', toggle: () => {} });
+  setThemeSetting: (setting: ThemeSetting) => void;
+}>({ theme: 'dark', setting: 'dark', toggle: () => {}, setThemeSetting: () => {} });
 
-function getInitialTheme(): Theme {
-  if (typeof document !== 'undefined') {
-    const attr = document.documentElement.getAttribute('data-theme');
-    if (attr === 'light' || attr === 'dark') return attr;
+function resolveTheme(setting: ThemeSetting): Theme {
+  if (setting !== 'system') return setting;
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  // First client render must match SSR (dark) so hydrated inline styles update
+  // correctly when the saved light theme is applied after mount.
+  const [theme, setTheme] = useState<Theme>('dark');
+  const [setting, setSetting] = useState<ThemeSetting>('dark');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    const saved = localStorage.getItem('ziwei-theme') as Theme | null;
-    if (saved === 'light' || saved === 'dark') setTheme(saved);
+    const saved = localStorage.getItem('ziwei-theme');
+    const next: ThemeSetting = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark';
+    setSetting(next);
+    setTheme(resolveTheme(next));
   }, []);
 
   useEffect(() => {
     if (!mounted) return;
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
-    localStorage.setItem('ziwei-theme', theme);
-  }, [theme, mounted]);
+    localStorage.setItem('ziwei-theme', setting);
+  }, [theme, setting, mounted]);
 
-  const toggle = () => {
+  useEffect(() => {
+    if (!mounted || setting !== 'system' || typeof window === 'undefined' || !window.matchMedia) return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setTheme(media.matches ? 'dark' : 'light');
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [setting, mounted]);
+
+  const setThemeSetting = (next: ThemeSetting) => {
     const root = document.documentElement;
     root.classList.add('theme-transitioning');
-    setTheme(t => t === 'dark' ? 'light' : 'dark');
+    setSetting(next);
+    setTheme(resolveTheme(next));
     setTimeout(() => root.classList.remove('theme-transitioning'), 420);
   };
 
+  const toggle = () => setThemeSetting(theme === 'dark' ? 'light' : 'dark');
+
   return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
+    <ThemeContext.Provider value={{ theme, setting, toggle, setThemeSetting }}>
       {children}
     </ThemeContext.Provider>
   );

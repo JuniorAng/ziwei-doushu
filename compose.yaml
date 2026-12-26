@@ -1,0 +1,35 @@
+# ZiWeiDouShu PWA — local build/run or offline image deploy.
+# Local:  docker compose up -d --build
+# Image:  docker build -t ziwei-pwa:latest .
+services:
+  ziwei-pwa:
+    image: ziwei-pwa:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ziwei-pwa
+    restart: unless-stopped
+    ports:
+      - "${ZIWEI_PORT:-3100}:3000"
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/home').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"

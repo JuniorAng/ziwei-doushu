@@ -454,6 +454,10 @@ npm run dev
 
 打开 [localhost:3000/chart](http://localhost:3000/chart)，填入出生日期、时间和地点。排好盘后，点开宫位看详情，或切换本命、大限和流年。
 
+如需 AI 解读与合盘，复制 `.env.example` 为 `.env.local`，填入 OpenAI 兼容服务的 `AI_API_KEY`（示例预设为 `opendesign` 的 `deepseek-v4.1-flash-eco-1214`）。未配置密钥时排盘照常运行，`/api/interpret` 与 `/api/heming` 返回 503。
+
+账号与命盘持久化使用 PostgreSQL：在 `.env.local` 设置 `DATABASE_URL` 后，`/api/auth/*` 与 `/api/charts*` 自动建表；注册/登录后命盘存入服务器，可在 `/me` 登录、同步和退出。未配置 `DATABASE_URL` 时账号接口返回 503，应用仍以本机 `localStorage` 模式运行。
+
 <details>
 <summary>修改代码后怎样验证？</summary>
 
@@ -539,7 +543,7 @@ npm test
 
 仓库提供排盘引擎、示例界面、古籍资料和课堂笔记。[发布页](https://github.com/Renhuai123/ziwei-doushu/releases)另有生成好的解读数据，可在本地查询。
 
-线上使用的断语库、AI 解读提示词、后端接口、账户与支付系统、部署配置均未公开。[`db-analysis.ts`](./lib/ziwei/db-analysis.ts) 只保留示例所需的结构。若要使用 AI 解读或合盘问答，需自行实现 `/api/interpret` 和 `/api/heming`。
+线上使用的断语库、支付系统与部署配置未包含在开源仓库，[`db-analysis.ts`](./lib/ziwei/db-analysis.ts) 只保留示例所需的结构。本仓库已提供 `/api/interpret` 与 `/api/heming` 两个 AI 路由，以及基于 PostgreSQL 的账号注册/登录与命盘持久化接口（`/api/auth/*`、`/api/charts*`）。按 `.env.example` 配置 `AI_API_KEY` 与 `DATABASE_URL` 后即可使用；未配置时对应接口返回 503，排盘与离线功能不受影响。
 
 <a name="contribute"></a>
 <a name="八维护节奏与贡献"></a>

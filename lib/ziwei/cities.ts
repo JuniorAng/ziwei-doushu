@@ -3,8 +3,12 @@ export interface CityInfo {
   longitude: number; // degrees East
 }
 
+export type BirthCountry = '中国' | '马来西亚' | '新加坡';
+
 export interface ProvinceInfo {
   name: string;
+  /** 缺省为中国省级地区，兼容原有中国数据 */
+  country?: BirthCountry;
   cities: CityInfo[];
 }
 
@@ -699,6 +703,227 @@ export const PROVINCES: ProvinceInfo[] = [
     ],
   },
 
-  // 注：海外出生暂未支持，因 share.ts 真太阳时算法假设输入为北京时间(UTC+8)。
-  // 海外用户请把当地时间换算成北京时间再填写（或填出生时所在的中国时区相对城市）。
+  // ─── 海外（现时区与北京时间同为 UTC+8）──────────────────
+  // ★ 真太阳时按东八区中央经线 120°E 计算，马来西亚与新加坡现均使用 UTC+8，
+  //   可直接按当地时间填写。1982 年前马来西亚半岛曾使用 UTC+7:30，
+  //   若出生在历史时区变更前，需先按当年时区换算为标准时间。
+  // 马来西亚按「州属 / 联邦直辖区 → 城市」两级选择，与中国省份表单一致。
+  {
+    name: '柔佛州',
+    country: '马来西亚',
+    cities: [
+      { name: '新山', longitude: 103.76 },
+      { name: '依斯干达公主城', longitude: 103.63 },
+      { name: '巴西古当', longitude: 103.90 },
+      { name: '古来', longitude: 103.60 },
+      { name: '峇株巴辖', longitude: 102.93 },
+      { name: '麻坡', longitude: 102.57 },
+      { name: '居銮', longitude: 103.32 },
+      { name: '昔加末', longitude: 102.82 },
+      { name: '笨珍', longitude: 103.39 },
+      { name: '丰盛港', longitude: 103.84 },
+      { name: '哥打丁宜', longitude: 103.90 },
+    ],
+  },
+  {
+    name: '吉打州',
+    country: '马来西亚',
+    cities: [
+      { name: '亚罗士打', longitude: 100.37 },
+      { name: '双溪大年', longitude: 100.49 },
+      { name: '居林', longitude: 100.56 },
+      { name: '浮罗交怡', longitude: 99.80 },
+      { name: '日得拉', longitude: 100.42 },
+      { name: '华玲', longitude: 100.83 },
+    ],
+  },
+  {
+    name: '吉兰丹州',
+    country: '马来西亚',
+    cities: [
+      { name: '哥打峇鲁', longitude: 102.24 },
+      { name: '巴西马', longitude: 102.14 },
+      { name: '道北', longitude: 102.17 },
+      { name: '兰斗班让', longitude: 102.09 },
+      { name: '话望生', longitude: 101.96 },
+      { name: '瓜拉吉赖', longitude: 102.20 },
+      { name: '丹那美拉', longitude: 102.14 },
+    ],
+  },
+  {
+    name: '马六甲州',
+    country: '马来西亚',
+    cities: [
+      { name: '马六甲市', longitude: 102.25 },
+      { name: '亚罗牙也', longitude: 102.21 },
+      { name: '爱极乐', longitude: 102.28 },
+      { name: '野新', longitude: 102.43 },
+    ],
+  },
+  {
+    name: '森美兰州',
+    country: '马来西亚',
+    cities: [
+      { name: '芙蓉', longitude: 101.94 },
+      { name: '汝来', longitude: 101.81 },
+      { name: '波德申', longitude: 101.80 },
+      { name: '马口', longitude: 102.40 },
+      { name: '瓜拉庇劳', longitude: 102.10 },
+      { name: '林茂', longitude: 102.09 },
+      { name: '淡边', longitude: 102.23 },
+    ],
+  },
+  {
+    name: '彭亨州',
+    country: '马来西亚',
+    cities: [
+      { name: '关丹', longitude: 103.33 },
+      { name: '文冬', longitude: 101.91 },
+      { name: '劳勿', longitude: 101.86 },
+      { name: '而连突', longitude: 102.36 },
+      { name: '淡马鲁', longitude: 102.42 },
+      { name: '北根', longitude: 103.43 },
+      { name: '云顶高原', longitude: 101.78 },
+      { name: '金马仑高原', longitude: 101.38 },
+      { name: '立卑', longitude: 102.05 },
+    ],
+  },
+  {
+    name: '霹雳州',
+    country: '马来西亚',
+    cities: [
+      { name: '怡保', longitude: 101.08 },
+      { name: '太平', longitude: 100.74 },
+      { name: '安顺', longitude: 101.02 },
+      { name: '曼绒', longitude: 100.67 },
+      { name: '江沙', longitude: 100.88 },
+      { name: '华都牙也', longitude: 101.05 },
+      { name: '宜力', longitude: 101.34 },
+      { name: '丹绒马林', longitude: 101.45 },
+      { name: '金宝', longitude: 101.15 },
+    ],
+  },
+  {
+    name: '玻璃市州',
+    country: '马来西亚',
+    cities: [
+      { name: '加央', longitude: 100.20 },
+      { name: '亚娄', longitude: 100.27 },
+      { name: '巴东勿刹', longitude: 100.14 },
+    ],
+  },
+  {
+    name: '槟城州',
+    country: '马来西亚',
+    cities: [
+      { name: '乔治市', longitude: 100.33 },
+      { name: '北海', longitude: 100.40 },
+      { name: '大山脚', longitude: 100.46 },
+      { name: '峇六拜', longitude: 100.27 },
+      { name: '浮罗山背', longitude: 100.22 },
+    ],
+  },
+  {
+    name: '沙巴州',
+    country: '马来西亚',
+    cities: [
+      { name: '亚庇', longitude: 116.07 },
+      { name: '山打根', longitude: 118.12 },
+      { name: '斗湖', longitude: 117.89 },
+      { name: '拿笃', longitude: 118.33 },
+      { name: '根地咬', longitude: 116.16 },
+      { name: '古达', longitude: 116.73 },
+      { name: '仙本那', longitude: 118.61 },
+      { name: '兵南邦', longitude: 116.08 },
+      { name: '保佛', longitude: 115.53 },
+      { name: '兰瑙', longitude: 116.67 },
+      { name: '丹南', longitude: 115.95 },
+    ],
+  },
+  {
+    name: '砂拉越州',
+    country: '马来西亚',
+    cities: [
+      { name: '古晋', longitude: 110.34 },
+      { name: '美里', longitude: 114.00 },
+      { name: '诗巫', longitude: 111.84 },
+      { name: '民都鲁', longitude: 113.03 },
+      { name: '泗里街', longitude: 111.54 },
+      { name: '加帛', longitude: 112.94 },
+      { name: '林梦', longitude: 115.00 },
+      { name: '老越', longitude: 115.40 },
+      { name: '斯里阿曼', longitude: 111.46 },
+      { name: '沐胶', longitude: 111.98 },
+    ],
+  },
+  {
+    name: '雪兰莪州',
+    country: '马来西亚',
+    cities: [
+      { name: '莎阿南', longitude: 101.52 },
+      { name: '八打灵再也', longitude: 101.62 },
+      { name: '梳邦再也', longitude: 101.58 },
+      { name: '巴生', longitude: 101.44 },
+      { name: '安邦', longitude: 101.76 },
+      { name: '加影', longitude: 101.79 },
+      { name: '万挠', longitude: 101.58 },
+      { name: '瓜拉雪兰莪', longitude: 101.44 },
+      { name: '万津', longitude: 101.50 },
+      { name: '适耕庄', longitude: 101.13 },
+      { name: '沙白安南', longitude: 100.99 },
+    ],
+  },
+  {
+    name: '登嘉楼州',
+    country: '马来西亚',
+    cities: [
+      { name: '瓜拉登嘉楼', longitude: 103.14 },
+      { name: '甘马挽', longitude: 103.42 },
+      { name: '龙运', longitude: 103.42 },
+      { name: '马江', longitude: 103.20 },
+      { name: '日底', longitude: 102.74 },
+    ],
+  },
+  {
+    name: '吉隆坡联邦直辖区',
+    country: '马来西亚',
+    cities: [
+      { name: '吉隆坡', longitude: 101.69 },
+    ],
+  },
+  {
+    name: '布城联邦直辖区',
+    country: '马来西亚',
+    cities: [
+      { name: '布城', longitude: 101.70 },
+    ],
+  },
+  {
+    name: '纳闽联邦直辖区',
+    country: '马来西亚',
+    cities: [
+      { name: '纳闽', longitude: 115.21 },
+    ],
+  },
+  {
+    name: '新加坡',
+    country: '新加坡',
+    cities: [
+      { name: '新加坡', longitude: 103.82 },
+      { name: '裕廊东', longitude: 103.74 },
+      { name: '兀兰', longitude: 103.79 },
+      { name: '三巴旺', longitude: 103.82 },
+      { name: '宏茂桥', longitude: 103.84 },
+      { name: '大巴窑', longitude: 103.85 },
+      { name: '实龙岗', longitude: 103.87 },
+      { name: '榜鹅', longitude: 103.90 },
+      { name: '勿洛', longitude: 103.93 },
+      { name: '淡滨尼', longitude: 103.94 },
+      { name: '樟宜', longitude: 103.99 },
+      { name: '女皇镇', longitude: 103.80 },
+    ],
+  },
+
+  // 注：其他海外时区暂未支持，因 share.ts 真太阳时算法假设输入为 UTC+8。
+  // 其他时区用户请把当地时间换算为 UTC+8 再填写。
 ];

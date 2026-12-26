@@ -4,6 +4,7 @@
 
 import Link from 'next/link';
 import { searchClassics, getParagraphById } from '@/lib/classics';
+import LibrarySearch from '../LibrarySearch';
 
 export const metadata = {
   title: '搜索 · 古籍原典库',
@@ -16,21 +17,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div style={{ background: 'var(--bg-page)', minHeight: '100vh' }}>
-      <div className="px-6 py-4 flex items-center justify-between"
-        style={{ borderBottom: '1px solid rgba(184,146,42,0.15)', background: 'var(--bg-page)' }}>
-        <Link href="/library" style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.3em', textDecoration: 'none' }}>
+      <div className="max-w-3xl mx-auto px-4 py-5">
+        <a href="/library" style={{ display: 'inline-block', marginBottom: '12px', fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.15em', textDecoration: 'none' }}>
           ← 古籍库
-        </Link>
-        <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.2em' }}>
-          搜索结果
-        </div>
-        <Link href="/" style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.2em', textDecoration: 'none' }}>
-          首页 →
-        </Link>
-      </div>
-
-      <div className="max-w-3xl mx-auto px-6 py-12">
-        <div className="text-center mb-10">
+        </a>
+        <LibrarySearch defaultValue={q} />
+        <div className="text-center mb-8 mt-6">
           <div style={{ fontSize: '13px', color: 'var(--tx-3)', letterSpacing: '0.15em', marginBottom: '4px' }}>
             搜索关键词
           </div>

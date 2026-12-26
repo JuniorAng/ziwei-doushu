@@ -78,7 +78,16 @@ export default function PalaceCell({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.35, delay, ease: 'easeOut' }}
       onClick={onClick}
-      className="relative flex flex-col p-1.5 cursor-pointer transition-all duration-200 h-full"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected ? true : undefined}
+      className="palace-cell relative flex flex-col p-1.5 cursor-pointer transition-all duration-200 h-full"
       style={{
         minHeight: '90px',
         background: isCurrentDaXian
@@ -102,7 +111,7 @@ export default function PalaceCell({
       {/* 大限年龄 */}
       {daXianAge && (
         <div className={clsx(
-          'absolute top-1 right-1 text-[9px] font-mono tabular-nums',
+          'palace-cell-age absolute top-1 right-1 text-[9px] font-mono tabular-nums',
           isCurrentDaXian ? 'text-purple-400' : ''
         )}
           style={!isCurrentDaXian ? { color: 'var(--t-faint)', opacity: 0.75 } : undefined}
@@ -112,7 +121,8 @@ export default function PalaceCell({
       )}
 
       {/* 宫名行 */}
-      <div className="flex items-center gap-1 mb-0.5 pr-8">
+      <div className="palace-cell-name flex items-center gap-1 mb-0.5 pr-8">
+        <span className="palace-branch-mobile">{BRANCHES[branch]}</span>
         <span className={clsx('text-[10px] font-medium tracking-wide',
           isMingGong ? 'text-amber-500' : isShenGong ? 'text-sky-500' : ''
         )}
@@ -129,10 +139,10 @@ export default function PalaceCell({
       </div>
 
       {/* 干支 */}
-      <div className="text-[9px] font-mono mb-1" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>{ganzhi}</div>
+      <div className="palace-cell-ganzhi text-[9px] font-mono mb-1" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>{ganzhi}</div>
 
       {/* 主星 */}
-      <div className="flex flex-col gap-0.5 flex-1">
+      <div className="palace-cell-majors flex flex-col gap-0.5 flex-1">
         {majorStars.length === 0 && (
           <span className="text-[10px] italic" style={{ color: 'var(--t-faint)', opacity: 0.6 }}>空宫</span>
         )}
@@ -142,7 +152,7 @@ export default function PalaceCell({
             <div
               key={star.name}
               className="flex items-center"
-              onClick={e => { e.stopPropagation(); onStarClick?.(star); }}
+              onClick={e => { if (!onStarClick) return; e.stopPropagation(); onStarClick(star); }}
             >
               <span className={clsx(
                 'text-[13px] leading-tight font-bold tracking-tight cursor-pointer hover:brightness-125 transition-all',
@@ -169,7 +179,7 @@ export default function PalaceCell({
 
       {/* 吉星 */}
       {luckyStars.length > 0 && (
-        <div className="flex flex-wrap gap-x-1 mt-0.5">
+        <div className="palace-cell-secondary flex flex-wrap gap-x-1 mt-0.5">
           {luckyStars.map(s => {
             const overlaySiHua = overlayStarSiHua?.[s.name];
             return (
@@ -195,7 +205,7 @@ export default function PalaceCell({
 
       {/* 煞星 */}
       {shaStars.length > 0 && (
-        <div className="flex flex-wrap gap-x-1">
+        <div className="palace-cell-secondary flex flex-wrap gap-x-1">
           {shaStars.map(s => (
             <span key={s.name} className="text-[9px] text-red-500/60 leading-tight">
               {s.name}{s.siHua && <SiHuaBadge siHua={s.siHua} />}
@@ -206,7 +216,7 @@ export default function PalaceCell({
 
       {/* 杂曜 */}
       {minorStars.length > 0 && (
-        <div className="flex flex-wrap gap-x-1">
+        <div className="palace-cell-secondary flex flex-wrap gap-x-1">
           {minorStars.map(s => (
             <span key={s.name} className="text-[9px] leading-tight" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>
               {s.name}{s.brightnessRaw ? `[${s.brightnessRaw}]` : ''}{s.siHua && <SiHuaBadge siHua={s.siHua} />}
@@ -218,7 +228,7 @@ export default function PalaceCell({
       {/* 宫底左下角竖排：博士、将前、岁前；三组数据均由 ChartBoard 按当前视图计算。 */}
       {shierShen && (
         <div
-          className="flex flex-col items-start mt-1 pt-0.5 text-[8px] leading-tight"
+          className="palace-cell-shier flex flex-col items-start mt-1 pt-0.5 text-[8px] leading-tight"
           style={{ borderTop: '1px dashed var(--t-border)', color: 'var(--t-faint)' }}
         >
           <span data-shier-shen="boshi" className="text-violet-500/70">{shierShen.boshi}</span>

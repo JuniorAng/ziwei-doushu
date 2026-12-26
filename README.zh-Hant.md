@@ -454,6 +454,10 @@ npm run dev
 
 打開 [localhost:3000/chart](http://localhost:3000/chart)，填入出生日期、時間和地點。排好盤後，點開宮位看詳情，或切換本命、大限和流年。
 
+如需 AI 解讀與合盤，複製 `.env.example` 為 `.env.local`，填入 OpenAI 兼容服務的 `AI_API_KEY`（示例預設為 `opendesign` 的 `deepseek-v4.1-flash-eco-1214`）。未配置密鑰時排盤照常運行，`/api/interpret` 與 `/api/heming` 返回 503。
+
+賬號與命盤持久化使用 PostgreSQL：在 `.env.local` 設定 `DATABASE_URL` 後，`/api/auth/*` 與 `/api/charts*` 自動建表；註冊/登入後命盤存入伺服器，可在 `/me` 登入、同步與登出。未配置 `DATABASE_URL` 時賬號接口返回 503，應用仍以本機 `localStorage` 模式運行。
+
 <details>
 <summary>修改程式碼後怎樣驗證？</summary>
 
@@ -539,7 +543,7 @@ npm test
 
 倉庫提供排盤引擎、示例界面、古籍資料和課堂筆記。[發布頁](https://github.com/Renhuai123/ziwei-doushu/releases)另有生成好的解讀資料，可在本機查詢。
 
-線上使用的斷語庫、AI 解讀提示詞、後端接口、賬戶與支付系統、部署配置均未公開。[`db-analysis.ts`](./lib/ziwei/db-analysis.ts) 只保留示例所需的結構。若要使用 AI 解讀或合盤問答，需自行實現 `/api/interpret` 和 `/api/heming`。
+線上使用的斷語庫、支付系統與部署配置未包含在開源倉庫，[`db-analysis.ts`](./lib/ziwei/db-analysis.ts) 只保留示例所需的結構。本倉庫已提供 `/api/interpret` 與 `/api/heming` 兩個 AI 路由，以及基於 PostgreSQL 的賬號註冊/登入與命盤持久化接口（`/api/auth/*`、`/api/charts*`）。按 `.env.example` 配置 `AI_API_KEY` 與 `DATABASE_URL` 後即可使用；未配置時對應接口返回 503，排盤與離線功能不受影響。
 
 <a name="contribute"></a>
 <a name="八維護節奏與貢獻"></a>

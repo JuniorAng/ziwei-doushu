@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>紫微命盘 · PWA v1 Mockup</title>
+  <link rel="stylesheet" href="./mockup.css">
+</head>
+<body>
+<svg class="svg-sprite" aria-hidden="true">
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+  <symbol id="i-heming" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c2.7-1 5.3-1 8 .5 2.7-1.5 5.3-1.5 8-.5v13c-2.7-1-5.3-1-8 .5-2.7-1.5-5.3-1.5-8-.5z"/><path d="M12 6v13"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.3-6 7-6s6.2 2 7 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.4 6.1 6.6.5-5 4.1 1.6 6.4L12 16.1l-5.6 3.5 1.6-6.4-5-4.1 6.6-.5z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div class="board">
+  <aside class="sidebar">
+    <div class="brand-row">
+      <span class="brand-seal"><svg class="ico"><use href="#i-compass"/></svg></span>
+      <div>
+        <div class="brand-kicker">MOCKUP · PWA v1</div>
+        <div class="brand-title">紫微命盘</div>
+      </div>
+    </div>
+    <p class="brand-sub">星图 × 宣纸金线。移动优先的离线排盘与典籍应用，沿用现有引擎与品牌色。</p>
+
+    <div class="side-label">预览主题</div>
+    <div class="theme-switch">
+      <button type="button" class="active" data-set-theme="dark">暗色 · 夜观星盘</button>
+      <button type="button" data-set-theme="light">亮色 · 宣纸</button>
+    </div>
+
+    <div class="side-label">屏幕</div>
+    <nav class="screen-nav" id="screenNav">
+      <button type="button" data-screen="home-empty" class="active"><span class="num">01</span>命盘首页 · 空态</button>
+      <button type="button" data-screen="home-saved"><span class="num">02</span>命盘首页 · 已存</button>
+      <button type="button" data-screen="form"><span class="num">03</span>起盘 · 出生信息</button>
+      <button type="button" data-screen="chart"><span class="num">04</span>命盘工作台</button>
+      <button type="button" data-screen="palace"><span class="num">05</span>宫位详情</button>
+      <button type="button" data-screen="reading"><span class="num">06</span>AI 解读</button>
+      <button type="button" data-screen="heming"><span class="num">07</span>合盘</button>
+      <button type="button" data-screen="library"><span class="num">08</span>典籍 · 知识</button>
+      <button type="button" data-screen="me"><span class="num">09</span>我的</button>
+      <button type="button" data-screen="desktop"><span class="num">10</span>桌面端布局</button>
+    </nav>
+
+    <div class="side-note">
+      <strong>可点击预览</strong><br>
+      底部导航切换 · 点击宫位打开详情弹层 · 时间轴切本命/大限/流年 · 切换主题即时更新。<br><br>
+      本稿只验证 UI/UX 与信息层级，不含排盘算法改动。
+    </div>
+
+    <div class="side-label">设计令牌</div>
+    <div class="token-row">
+      <span class="token-chip"><i class="token-dot" style="background:#020810"></i>墨蓝</span>
+      <span class="token-chip"><i class="token-dot" style="background:#d4a843"></i>鎏金</span>
+      <span class="token-chip"><i class="token-dot" style="background:#f5efe0"></i>宣纸</span>
+      <span class="token-chip"><i class="token-dot" style="background:#2d7a4a"></i>禄</span>
+      <span class="token-chip"><i class="token-dot" style="background:#a83228"></i>忌</span>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top">
+      <div>
+        <div class="stage-kicker" id="previewNum">01 / 10</div>
+        <h2 class="stage-title" id="previewTitle">命盘首页 · 空态</h2>
+      </div>
+      <div class="stage-meta" id="stageMeta">手机 390 × 844 · 暗色</div>
+    </div>
+
+    <div class="preview-wrap">
+      <!-- ── Phone ─────────────────────────────────────────── -->
+      <div class="phone" id="phoneFrame">
+        <div class="screen app" id="phoneScreen">
+          <div class="island"></div>
+          <div class="statusbar">
+            <span>9:41</span>
+            <div class="status-right" aria-hidden="true">
+              <svg viewBox="0 0 20 14" width="15" height="11" fill="currentColor"><rect x="0" y="8" width="3" height="6" rx=".6"/><rect x="5" y="5" width="3" height="9" rx=".6"/><rect x="10" y="2" width="3" height="12" rx=".6"/><rect x="15" y="0" width="3" height="14" rx=".6"/></svg>
+              <svg viewBox="0 0 20 14" width="15" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 5a12 12 0 0116 0M5 8.3a7.5 7.5 0 0110 0M8.3 11.4a3 3 0 013.4 0"/><circle cx="10" cy="13" r=".9" fill="currentColor" stroke="none"/></svg>
+              <svg viewBox="0 0 26 14" width="21" height="11" fill="none" stroke="currentColor"><rect x="1" y="2" width="20" height="10" rx="2.5" stroke-width="1.2"/><rect x="3" y="4" width="15" height="6" rx="1" fill="currentColor" stroke="none"/><path d="M23 5v4" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="viewport" id="viewport">
+
+            <!-- 01 Home empty -->
+            <section class="view active" data-view="home-empty">
+              <div class="view-inner">
+                <div class="app-head">
+                  <div>
+                    <div class="eyebrow">ZI WEI DOU SHU · NI HAIXIA</div>
+                    <h1>紫微命盘</h1>
+                    <p class="sub">倪海厦体系 · 十二宫 · 四化飞星</p>
+                  </div>
+                  <span class="pill pill-gold"><i class="trust-dot"></i>本地排盘</span>
+                </div>
+
+                <div class="hero">
+                  <svg class="orrery" viewBox="0 0 200 200" aria-hidden="true">
+                    <circle class="ring" cx="100" cy="100" r="86" stroke-width="1" stroke-dasharray="2 6"/>
+                    <circle class="ring-strong" cx="100" cy="100" r="63" stroke-width="1"/>
+                    <circle class="ring" cx="100" cy="100" r="46" stroke-width=".8" stroke-dasharray="1 4"/>
+                    <circle class="core" cx="100" cy="100" r="31" stroke-width="1.1"/>
+                    <g class="tick" stroke-width="1.1">
+                      <path d="M100 17V30M100 170V183M17 100H30M170 100H183M41.3 41.3l9.2 9.2M149.5 149.5l9.2 9.2M158.7 41.3l-9.2 9.2M50.5 149.5l-9.2 9.2"/>
+                      <path transform="rotate(45 100 100)" d="M100 24V34M100 166V176M24 100H34M166 100H176"/>
+                    </g>
+                    <path class="star" d="M100 71l6 23 23 6-23 6-6 23-6-23-23-6 23-6z"/>
+                    <circle cx="100" cy="100" r="4.5" fill="var(--gold)"/>
+                    <circle cx="100" cy="37" r="2.2" fill="currentColor" opacity=".75"/>
+                    <circle cx="163" cy="100" r="2.2" fill="currentColor" opacity=".55"/>
+                    <circle cx="55" cy="145" r="2" fill="currentColor" opacity=".5"/>
+                    <circle cx="146" cy="58" r="1.7" fill="currentColor" opacity=".65"/>
+                  </svg>
+                  <h2>输入生辰，排出命盘</h2>
+                  <p>真太阳时校正 · 十二宫 · 四化飞星。全程在本机计算，不上传出生信息。</p>
+                  <button type="button" class="btn btn-gold btn-block" data-go="form">开始排盘</button>
+                  <div class="trust-row">
+                    <span><i class="trust-dot"></i>离线可用</span>
+                    <span><i class="trust-dot"></i>本地存储</span>
+                    <span><i class="trust-dot"></i>无账号</span>
+                  </div>
+                </div>
+
+                <div class="quick-row">
+                  <button type="button" class="quick-tile" data-go="heming">
+                    <span class="qt-icon"><svg class="ico"><use href="#i-heming"/></svg></span>
+                    <span><strong>合盘对照</strong><small>感情 · 合伙 · 亲子</small></span>
+                  </button>
+                  <button type="button" class="quick-tile" data-go="library">
+                    <span class="qt-icon"><svg class="ico"><use href="#i-book"/></svg></span>
+                    <span><strong>典籍知识</strong><small>十四主星 · 古籍</small></span>
+                  </button>
+                </div>
+
+                <div class="section-head">
+                  <h3>最近命盘</h3>
+                  <span class="muted" style="font-size:9.5px">本机保存</span>
+                </div>
+                <div class="card empty-card">
+                  <div class="ec-icon"><svg class="ico"><use href="#i-compass"/></svg></div>
+                  <strong>还没有保存的命盘</strong>
+                  <p>起盘后自动出现在这里，仅存于此设备</p>
+                  <button type="button" data-go="chart">查看示例命盘 →</button>
+                </div>
+
+                <div class="privacy-note">
+                  <svg class="ico"><use href="#i-shield"/></svg>
+                  <span>离线优先：排盘引擎与已访问典籍在首次打开后缓存；AI 解读需连接服务。</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 02 Home saved -->
+            <section class="view" data-view="home-saved">
+              <div class="view-inner">
+                <div class="app-head">
+                  <div>
+                    <div class="eyebrow">ZI WEI DOU SHU · NI HAIXIA</div>
+                    <h1>紫微命盘</h1>
+                    <p class="sub">倪海厦体系 · 十二宫 · 四化飞星</p>
+                  </div>
+                  <span class="pill pill-gold"><i class="trust-dot"></i>本地排盘</span>
+                </div>
+
+                <div class="section-head" style="margin-top:2px">
+                  <h3>我的命盘 <span class="muted" style="font-weight:400;font-size:10px">· 2 张</span></h3>
+                  <button type="button" class="more" data-go="form">＋ 起盘</button>
+                </div>
+
+                <button type="button" class="chart-card" data-go="chart">
+                  <span class="mini">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M12 2v20M17 2v20M2 7h20M2 12h20M2 17h20"/><rect x="7" y="7" width="10" height="10" fill="currentColor" stroke="none" opacity=".16"/></svg>
+                  </span>
+                  <span class="body">
+                    <span class="name">林 <small>本人</small></span>
+                    <span class="meta">1990.05.16 · 辰时 · 杭州 · 男</span>
+                    <span class="tags">
+                      <span class="pill pill-gold">命宫 天机</span>
+                      <span class="pill">水二局</span>
+                      <span class="pill">大限 32–41</span>
+                    </span>
+                  </span>
+                  <svg class="ico chev"><use href="#i-chev"/></svg>
+                </button>
+
+                <button type="button" class="chart-card" data-go="chart">
+                  <span class="mini">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M12 2v20M17 2v20M2 7h20M2 12h20M2 17h20"/><rect x="7" y="7" width="10" height="10" fill="currentColor" stroke="none" opacity=".16"/></svg>
+                  </span>
+                  <span class="body">
+                    <span class="name">妈妈 <small>家人</small></span>
+                    <span class="meta">1965.11.02 · 未时 · 苏州 · 女</span>
+                    <span class="tags">
+                      <span class="pill">命宫 太阳</span>
+                      <span class="pill">土五局</span>
+                      <span class="pill">大限 52–61</span>
+                    </span>
+                  </span>
+                  <svg class="ico chev"><use href="#i-chev"/></svg>
+                </button>
+
+                <div class="privacy-note">
+                  <svg class="ico"><use href="#i-lock"/></svg>
+                  <span>命盘与出生信息只保存在此设备，随时可在「我的」清空。</span>
+                </div>
+
+                <div class="quick-row" style="margin-top:12px">
+                  <button type="button" class="quick-tile" data-go="heming">
+                    <span class="qt-icon"><svg class="ico"><use href="#i-heming"/></svg></span>
+                    <span><strong>新合盘</strong><small>对照两人的盘</small></span>
+                  </button>
+                  <button type="button" class="quick-tile" data-go="library">
+                    <span class="qt-icon"><svg class="ico"><use href="#i-book"/></svg></span>
+                    <span><strong>读典籍</strong><small>星曜 · 古籍原文</small></span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 03 Form -->
+            <section class="view" data-view="form">
+              <div class="subtop">
+                <button type="button" class="icon-btn" data-go="home-saved" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <span class="title">新建命盘</span>
+                <button type="button" class="icon-btn right" data-toast="口径：公历输入，自动换算真太阳时">?</button>
+              </div>
+              <div class="view-inner">
+                <div class="form-lead">
+                  <h2>出生信息</h2>
+                  <p>公历输入即可；系统按出生地经度与均时差换算真太阳时。必填项缺一不可。</p>
+                </div>
+
+                <div class="form-section">
+                  <div class="fs-head"><span class="fs-num">01</span><strong>基本</strong><small>用于命盘标题</small></div>
+                  <div class="field">
+                    <label for="m-name">称呼（可选）</label>
+                    <input class="input" id="m-name" type="text" value="林" />
+                  </div>
+                  <div class="field">
+                    <span class="label">性别</span>
+                    <div class="segmented">
+                      <button type="button" class="active">男</button>
+                      <button type="button">女</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-section">
+                  <div class="fs-head"><span class="fs-num">02</span><strong>出生时间</strong><small>公历 · 东八区</small></div>
+                  <div class="grid-3">
+                    <div class="field"><label for="m-year">年</label><div class="select-wrap"><select class="select" id="m-year"><option selected>1990</option><option>1991</option><option>1989</option></select></div></div>
+                    <div class="field"><label for="m-month">月</label><div class="select-wrap"><select class="select" id="m-month"><option selected>5 月</option><option>6 月</option><option>4 月</option></select></div></div>
+                    <div class="field"><label for="m-day">日</label><div class="select-wrap"><select class="select" id="m-day"><option selected>16 日</option><option>17 日</option><option>15 日</option></select></div></div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><label for="m-hour">时</label><div class="select-wrap"><select class="select" id="m-hour"><option selected>08 时</option><option>09 时</option><option>07 时</option></select></div></div>
+                    <div class="field"><label for="m-minute">分</label><div class="select-wrap"><select class="select" id="m-minute"><option selected>30 分</option><option>00 分</option><option>15 分</option></select></div></div>
+                  </div>
+                  <div class="solar-chip">
+                    <svg class="ico"><use href="#i-info"/></svg>
+                    <span><strong>真太阳时 08:34 · 辰时</strong><br>经度校正 +0.8 分 · 均时差 +3.7 分（示意）</span>
+                  </div>
+                  <div class="switch-row">
+                    <span>时辰不详 <span class="muted">· 按子时起盘，提示结果可能偏差</span></span>
+                    <button type="button" class="switch" data-switch aria-label="时辰不详"></button>
+                  </div>
+                </div>
+
+                <div class="form-section">
+                  <div class="fs-head"><span class="fs-num">03</span><strong>出生地点</strong><small>真太阳时校正</small></div>
+                  <div class="grid-2">
+                    <div class="field"><label for="m-province">省份 / 直辖市</label><div class="select-wrap"><select class="select" id="m-province"><option selected>浙江</option><option>江苏</option><option>上海</option></select></div></div>
+                    <div class="field"><label for="m-city">城市</label><div class="select-wrap"><select class="select" id="m-city"><option selected>杭州</option><option>宁波</option><option>温州</option></select></div></div>
+                  </div>
+                  <div class="field-hint">东经 120.2° · 仅用于经度修正，不会上传位置。</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 04 Chart workspace -->
+            <section class="view" data-view="chart">
+              <div class="subtop">
+                <button type="button" class="icon-btn" data-go="home-saved" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <span class="title">命盘</span>
+                <button type="button" class="icon-btn right" data-toast="分享卡片：正式版复用现有 ShareCardCanvas"><svg class="ico"><use href="#i-share"/></svg></button>
+              </div>
+              <div class="view-inner">
+                <div class="chart-owner">
+                  <span class="owner-avatar">林</span>
+                  <div>
+                    <h2>林 · 命盘</h2>
+                    <p>1990.05.16 辰时 · 杭州 · 男</p>
+                  </div>
+                  <div class="owner-meta"><span class="pill pill-gold">本地计算</span></div>
+                </div>
+
+                <div class="time-bar" id="timeBar">
+                  <button type="button" class="active" data-time="mingpan">本命</button>
+                  <button type="button" data-time="daxian">大限</button>
+                  <button type="button" data-time="liunian">流年</button>
+                </div>
+                <div class="time-context" id="timeContext">
+                  <span><strong>生年四化 · 庚午年</strong></span>
+                  <span class="pill">点击宫位看详情</span>
+                </div>
+
+                <div class="chart-grid" id="chartGrid" aria-label="紫微命盘十二宫"></div>
+                <div class="chart-hint">
+                  <span>点宫位：高亮三方四正</span>
+                  <span class="legend-line"><i class="legend-dash"></i>三方四正</span>
+                </div>
+
+                <div class="sihua-strip">
+                  <span class="sihua-chip lu"><b>禄</b> 太阳</span>
+                  <span class="sihua-chip quan"><b>权</b> 武曲</span>
+                  <span class="sihua-chip ke"><b>科</b> 太阴</span>
+                  <span class="sihua-chip ji"><b>忌</b> 天同</span>
+                </div>
+
+                <div class="chart-actions">
+                  <button type="button" class="btn btn-gold" data-go="reading">查看命盘解读</button>
+                  <span class="note">次星、亮度与<br>宫位说明在详情中</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 06 Reading -->
+            <section class="view" data-view="reading">
+              <div class="subtop">
+                <button type="button" class="icon-btn" data-go="chart" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <span class="title">命盘解读</span>
+                <button type="button" class="icon-btn right" data-toast="保存解读 / 分享卡片（示意）"><svg class="ico"><use href="#i-share"/></svg></button>
+              </div>
+              <div class="view-inner">
+                <div class="notice">
+                  <svg class="ico"><use href="#i-info"/></svg>
+                  <span><b>示例内容</b> · 实际 AI 解读需接入后端后启用；开源版不含 <span style="white-space:nowrap">/api/interpret</span>。</span>
+                </div>
+              </div>
+              <div class="topic-scroll" id="topicScroll">
+                <button type="button" class="topic-chip active" data-topic="overview">命格</button>
+                <button type="button" class="topic-chip" data-topic="love">感情</button>
+                <button type="button" class="topic-chip" data-topic="career">事业</button>
+                <button type="button" class="topic-chip" data-topic="wealth">财运</button>
+                <button type="button" class="topic-chip" data-topic="health">健康</button>
+                <button type="button" class="topic-chip" data-topic="personality">性格</button>
+              </div>
+              <div class="chat-stack">
+                <div class="msg assistant">
+                  <div class="msg-meta">
+                    <span class="msg-avatar"><svg class="ico fill"><use href="#i-star"/></svg></span>
+                    命理师
+                    <span class="pill pill-gold">倪海厦体系</span>
+                  </div>
+                  <div class="msg-body" id="readingBody"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 07 Heming -->
+            <section class="view" data-view="heming">
+              <div class="view-inner" style="padding-top:6px">
+                <div class="app-head">
+                  <div>
+                    <div class="eyebrow">HEMING · 双人盘对照</div>
+                    <h1>合盘</h1>
+                    <p class="sub">感情 · 合伙 · 亲子 · 朋友</p>
+                  </div>
+                  <span class="pill pill-gold"><i class="trust-dot"></i>本地起盘</span>
+                </div>
+
+                <div class="person-card">
+                  <span class="p-avatar">甲</span>
+                  <div class="p-body"><strong>林 · 甲方</strong><span>1990.05.16 辰时 · 杭州 · 男</span></div>
+                  <button type="button" class="edit" data-go="form">编辑</button>
+                </div>
+                <div class="person-card">
+                  <span class="p-avatar">乙</span>
+                  <div class="p-body"><strong>苏 · 乙方</strong><span>1992.09.08 酉时 · 上海 · 女</span></div>
+                  <button type="button" class="edit" data-go="form">编辑</button>
+                </div>
+
+                <div class="rel-seg" id="relSeg">
+                  <button type="button" class="active">感情</button>
+                  <button type="button">合伙</button>
+                  <button type="button">亲子</button>
+                  <button type="button">朋友</button>
+                </div>
+                <button type="button" class="btn btn-gold btn-block" data-toast="示意：双方命盘已在本机排出">开始合盘</button>
+
+                <div class="compare-card">
+                  <div class="compare-head">
+                    <h3>本地双盘对照</h3>
+                    <span class="pill pill-blue">离线可用</span>
+                  </div>
+                  <div class="compare-row"><span class="ck">命宫主星</span><span><b>甲方：天机得</b> · 思虑敏捷，善统筹<br><b>乙方：太阳陷</b> · 外显热心，重承诺</span></div>
+                  <div class="compare-row"><span class="ck">夫妻宫</span><span><b>甲方：太阳化禄</b> · 重对方感受<br><b>乙方：太阴化科</b> · 重细腻相处</span></div>
+                  <div class="compare-row"><span class="ck">三方呼应</span><span>机月同梁与日月的节奏差异：一个先算后动，一个先做再调。</span></div>
+                </div>
+
+                <div class="locked-card">
+                  <span class="lock-ico"><svg class="ico"><use href="#i-lock"/></svg></span>
+                  <div>
+                    <strong>AI 深度合盘暂未启用</strong>
+                    <p>本地双盘对照已可用。感情走向、相处建议等 AI 分析需配置 /api/heming 后端后启用。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 08 Library -->
+            <section class="view" data-view="library">
+              <div class="view-inner" style="padding-top:6px">
+                <div class="app-head">
+                  <div>
+                    <div class="eyebrow">LIBRARY · 典籍与知识</div>
+                    <h1>典籍</h1>
+                    <p class="sub">知识库 · 古籍原典 · 搜索</p>
+                  </div>
+                  <span class="pill pill-gold">离线缓存</span>
+                </div>
+
+                <div class="search-box">
+                  <svg class="ico"><use href="#i-search"/></svg>
+                  <span>搜星曜、宫位、格局或古籍原文</span>
+                </div>
+
+                <div class="lib-tabs" id="libTabs">
+                  <button type="button" class="active" data-lib="knowledge">知识库</button>
+                  <button type="button" data-lib="classics">古籍</button>
+                </div>
+
+                <div id="lib-knowledge">
+                  <div class="section-head" style="margin-top:0">
+                    <h3>十四主星</h3>
+                    <span class="muted" style="font-size:10px">14 × 13 宫位</span>
+                  </div>
+                  <div class="star-grid">
+                    <button type="button" class="star-tile">紫微</button>
+                    <button type="button" class="star-tile active">天机</button>
+                    <button type="button" class="star-tile">太阳</button>
+                    <button type="button" class="star-tile">武曲</button>
+                    <button type="button" class="star-tile">天同</button>
+                    <button type="button" class="star-tile">廉贞</button>
+                    <button type="button" class="star-tile">天府</button>
+                    <button type="button" class="star-tile">太阴</button>
+                    <button type="button" class="star-tile">贪狼</button>
+                    <button type="button" class="star-tile">巨门</button>
+                    <button type="button" class="star-tile">天相</button>
+                    <button type="button" class="star-tile">天梁</button>
+                    <button type="button" class="star-tile">七杀</button>
+                    <button type="button" class="star-tile">破军</button>
+                  </div>
+
+                  <div class="article-card">
+                    <div class="ac-top"><span class="pill pill-gold">天机 · 命宫</span><span class="pill">已缓存</span></div>
+                    <h4>天机坐命：先看思路，再看落点</h4>
+                    <p>天机主思虑、变通与策划。临命宫时，性格重观察、反应快；须结合三方四正看想法能否落地。</p>
+                    <div class="ac-foot"><span>知识库 · 14 主星 × 13 宫位</span><span>阅读 →</span></div>
+                  </div>
+
+                  <div class="article-card">
+                    <div class="ac-top"><span class="pill">格局 · 机月同梁</span><span class="pill">已缓存</span></div>
+                    <h4>机月同梁：稳中求进的协作型配置</h4>
+                    <p>天机、太阴、天同、天梁四星相会，重规划、讲人情与秩序，适合在体系内发挥专长。</p>
+                    <div class="ac-foot"><span>知识库 · 格局识别</span><span>阅读 →</span></div>
+                  </div>
+                </div>
+
+                <div id="lib-classics" class="hidden">
+                  <div class="section-head" style="margin-top:0">
+                    <h3>古籍原典</h3>
+                    <span class="muted" style="font-size:10px">3 部</span>
+                  </div>
+                  <div class="book-card">
+                    <span class="book-spine">全</span>
+                    <div class="b-body">
+                      <h4>紫微斗数全集</h4>
+                      <p>12 章节 · 倪海厦体系引证来源</p>
+                      <div class="b-tag"><span class="pill pill-gold">已缓存</span><span class="pill">12 章</span></div>
+                    </div>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </div>
+                  <div class="book-card">
+                    <span class="book-spine">书</span>
+                    <div class="b-body">
+                      <h4>紫微斗数全书</h4>
+                      <p>8 章节 · 三方四正与安星诀</p>
+                      <div class="b-tag"><span class="pill">未缓存</span><span class="pill">8 章</span></div>
+                    </div>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </div>
+                  <div class="book-card">
+                    <span class="book-spine">赋</span>
+                    <div class="b-body">
+                      <h4>骨髓赋</h4>
+                      <p>1 卷 · 星曜格局总诀</p>
+                      <div class="b-tag"><span class="pill">未缓存</span><span class="pill">1 卷</span></div>
+                    </div>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </div>
+                  <div class="privacy-note">
+                    <svg class="ico"><use href="#i-info"/></svg>
+                    <span>打开过的页面会自动缓存；离线时仍可阅读已缓存内容。</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 09 Me -->
+            <section class="view" data-view="me">
+              <div class="view-inner" style="padding-top:6px">
+                <div class="app-head">
+                  <div>
+                    <div class="eyebrow">LOCAL MODE · 本机模式</div>
+                    <h1>我的</h1>
+                    <p class="sub">无账号 · 数据留在此设备</p>
+                  </div>
+                  <span class="pill pill-gold">离线可用</span>
+                </div>
+
+                <div class="me-card">
+                  <span class="me-emblem">紫</span>
+                  <div>
+                    <strong>本机模式</strong>
+                    <p>命盘、偏好与缓存只保存在当前浏览器与设备中。</p>
+                  </div>
+                </div>
+                <div class="me-stats">
+                  <div class="me-stat"><strong>2 张</strong><span>已保存命盘</span></div>
+                  <div class="me-stat"><strong>12.4 MB</strong><span>离线缓存 · 估算</span></div>
+                </div>
+
+                <div class="install-card">
+                  <span class="ic"><svg class="ico"><use href="#i-install"/></svg></span>
+                  <div>
+                    <strong>安装到主屏幕</strong>
+                    <p>像应用一样打开，离线也能排盘、读典籍。</p>
+                  </div>
+                  <button type="button" class="btn btn-soft btn-sm" data-toast="已触发安装提示（示意）">安装</button>
+                </div>
+                <p class="install-hint">iOS：Safari 底部「分享」→「添加到主屏幕」。Android / 桌面端可直接安装。</p>
+
+                <div class="settings-group">
+                  <div class="setting-row">
+                    <span class="row-ico"><svg class="ico"><use href="#i-theme"/></svg></span>
+                    <span class="row-label">外观</span>
+                    <span class="theme-mini" id="meTheme">
+                      <button type="button" data-set-theme="dark">暗色</button>
+                      <button type="button" data-set-theme="light">亮色</button>
+                      <button type="button" data-set-theme="system">系统</button>
+                    </span>
+                  </div>
+                  <button type="button" class="setting-row" data-toast="离线内容：应用壳 + 已访问典籍（示意）">
+                    <span class="row-ico"><svg class="ico"><use href="#i-db"/></svg></span>
+                    <span class="row-label">离线内容与缓存</span>
+                    <span class="row-val">12.4 MB</span>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </button>
+                  <button type="button" class="setting-row" data-toast="演示模式：不会真的清理缓存">
+                    <span class="row-ico"><svg class="ico"><use href="#i-trash"/></svg></span>
+                    <span class="row-label">清理离线缓存</span>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </button>
+                </div>
+
+                <div class="settings-group">
+                  <button type="button" class="setting-row" data-go="home-saved">
+                    <span class="row-ico"><svg class="ico"><use href="#i-lock"/></svg></span>
+                    <span class="row-label">本地命盘</span>
+                    <span class="row-val">2 张</span>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </button>
+                  <button type="button" class="setting-row" data-toast="演示模式：不会清空你的浏览器数据">
+                    <span class="row-ico"><svg class="ico"><use href="#i-shield"/></svg></span>
+                    <span class="row-label"><span class="danger">清空本地数据</span></span>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </button>
+                  <button type="button" class="setting-row" data-toast="隐私政策将在正式页面接入">
+                    <span class="row-ico"><svg class="ico"><use href="#i-doc"/></svg></span>
+                    <span class="row-label">隐私政策</span>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </button>
+                  <button type="button" class="setting-row" data-toast="服务条款将在正式页面接入">
+                    <span class="row-ico"><svg class="ico"><use href="#i-doc"/></svg></span>
+                    <span class="row-label">服务条款</span>
+                    <svg class="ico chev"><use href="#i-chev"/></svg>
+                  </button>
+                </div>
+
+                <p class="me-foot">紫微命盘 · PWA v1 mockup<br>排盘引擎沿用现有开源实现 · 本稿数据为示意</p>
+              </div>
+            </section>
+          </div>
+
+          <!-- overlays -->
+          <div class="tabbar" id="tabbar">
+            <button type="button" class="tab" data-tab="chart" data-go="home-saved"><svg class="ico"><use href="#i-chart"/></svg><span>命盘</span></button>
+            <button type="button" class="tab" data-tab="heming" data-go="heming"><svg class="ico"><use href="#i-heming"/></svg><span>合盘</span></button>
+            <button type="button" class="tab" data-tab="library" data-go="library"><svg class="ico"><use href="#i-book"/></svg><span>典籍</span></button>
+            <button type="button" class="tab" data-tab="me" data-go="me"><svg class="ico"><use href="#i-user"/></svg><span>我的</span></button>
+          </div>
+
+          <div class="overlay-cta hidden" id="formCta">
+            <button type="button" class="btn btn-gold btn-block" data-go="chart">开始排盘</button>
+            <p class="hint">排盘在本机完成 · 出生信息不会上传</p>
+          </div>
+
+          <div class="overlay-cta composer hidden" id="readingComposer">
+            <div class="prompt-suggest">
+              <button type="button" data-suggest="今年适合换工作吗？">今年适合换工作吗？</button>
+              <button type="button" data-suggest="我的财运模式是什么？">我的财运模式？</button>
+            </div>
+            <div class="composer-row">
+              <input class="composer-input" id="composerInput" type="text" placeholder="继续追问，如：今年适合换工作吗？" />
+              <button type="button" class="send-btn" id="sendBtn" aria-label="发送"><svg class="ico"><use href="#i-send"/></svg></button>
+            </div>
+            <p class="composer-note">AI 解读需连接后端 · 输入内容仅在提问时发送</p>
+          </div>
+
+          <div class="sheet-layer" id="sheetLayer" aria-hidden="true">
+            <div class="sheet-backdrop" data-close-sheet></div>
+            <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div>
+                  <div class="sheet-kicker" id="sheetKicker"></div>
+                  <h3 id="sheetTitle"></h3>
+                </div>
+                <button type="button" class="icon-btn" data-close-sheet aria-label="关闭"><svg class="ico"><use href="#i-close"/></svg></button>
+              </div>
+              <p class="sheet-desc" id="sheetDesc"></p>
+              <div class="star-list" id="sheetStars"></div>
+              <div class="minor-label">辅星 / 杂曜</div>
+              <div class="minor-chips" id="sheetMinor"></div>
+              <div class="sheet-palace-note" id="sheetNote"></div>
+              <div class="sheet-actions">
+                <button type="button" class="btn btn-gold" id="sheetReadBtn">看本宫解读</button>
+                <button type="button" class="btn btn-ghost" data-go="library">相关知识</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toast" id="toast" role="status"></div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+
+      <!-- ── Desktop ───────────────────────────────────────── -->
+      <div class="desktop-frame hidden" id="desktopFrame">
+        <div class="desktop-chrome">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="url">ouranic.cn/home</span>
+          <span style="width:34px"></span>
+        </div>
+        <div class="desktop-screen app" id="desktopScreen">
+          <aside class="d-rail">
+            <div class="d-brand">
+              <span class="brand-seal"><svg class="ico"><use href="#i-compass"/></svg></span>
+              <div><strong>紫微命盘</strong><small>ZI WEI · LOCAL</small></div>
+            </div>
+            <nav class="d-nav">
+              <button type="button" class="active"><svg class="ico"><use href="#i-chart"/></svg>命盘</button>
+              <button type="button" data-go="heming"><svg class="ico"><use href="#i-heming"/></svg>合盘</button>
+              <button type="button" data-go="library"><svg class="ico"><use href="#i-book"/></svg>知识库</button>
+              <button type="button" data-go="library"><svg class="ico"><use href="#i-doc"/></svg>古籍</button>
+              <button type="button" data-go="me"><svg class="ico"><use href="#i-user"/></svg>我的</button>
+            </nav>
+            <div class="d-quick">
+              <button type="button" class="btn btn-gold" data-go="form">＋ 新建命盘</button>
+            </div>
+            <div class="d-bottom"><b>本地模式</b><br>命盘保存在此设备<br>离线可用 · 无账号</div>
+          </aside>
+          <div class="d-main">
+            <div class="d-top">
+              <h2>命盘</h2>
+              <span class="d-meta">林 · 1990.05.16 辰时 · 杭州 · 男</span>
+              <div class="d-actions">
+                <span class="pill pill-gold">本地排盘</span>
+                <button type="button" class="icon-btn" data-toast="分享卡片（示意）"><svg class="ico"><use href="#i-share"/></svg></button>
+              </div>
+            </div>
+            <div class="d-content">
+              <div class="d-left">
+                <div class="time-bar d-timebar" id="desktopTimeBar">
+                  <button type="button" class="active" data-time="mingpan">本命</button>
+                  <button type="button" data-time="daxian">大限</button>
+                  <button type="button" data-time="liunian">流年</button>
+                </div>
+                <div class="time-context" id="desktopTimeContext">
+                  <span><strong>生年四化 · 庚午年</strong></span>
+                  <span class="pill">本地计算</span>
+                </div>
+                <div class="chart-grid" id="desktopChartGrid" aria-label="桌面端紫微命盘"></div>
+                <div class="chart-hint">
+                  <span>点宫位查看右侧详情，三方四正同步高亮</span>
+                  <span class="legend-line"><i class="legend-dash"></i>三方四正</span>
+                </div>
+                <div class="sihua-strip">
+                  <span class="sihua-chip lu"><b>禄</b> 太阳</span>
+                  <span class="sihua-chip quan"><b>权</b> 武曲</span>
+                  <span class="sihua-chip ke"><b>科</b> 太阴</span>
+                  <span class="sihua-chip ji"><b>忌</b> 天同</span>
+                </div>
+              </div>
+              <div class="d-right">
+                <div class="d-panel" id="deskPalacePanel"></div>
+                <div class="d-ai">
+                  <div class="ai-head">
+                    <h3>AI 命盘解读</h3>
+                    <span class="pill pill-lock"><svg class="ico" style="width:10px;height:10px"><use href="#i-lock"/></svg>未连接</span>
+                  </div>
+                  <p>本地排盘已就绪。命格、事业、感情等深度解读需配置 /api/interpret 后端后启用。</p>
+                  <div class="minor-chips">
+                    <span>命格</span><span>感情</span><span>事业</span><span>财运</span><span>健康</span><span>性格</span>
+                  </div>
+                </div>
+                <p class="d-note">本稿为示意盘面。桌面端采用左栏导航 + 命盘/详情双栏，图表宽度上限 460px 保持 4×4 方盘可读。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-notes" id="reviewNotes">
+      <div class="note-card"><div class="n">01 / 原则</div><p></p></div>
+      <div class="note-card"><div class="n">02 / 交互</div><p></p></div>
+      <div class="note-card"><div class="n">03 / 取舍</div><p></p></div>
+    </div>
+  </main>
+</div>
+<script src="./mockup.js"></script>
+</body>
+</html>

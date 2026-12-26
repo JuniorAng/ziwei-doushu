@@ -29,7 +29,7 @@ async function consume(chunks: Uint8Array[]) {
     generateChart: async () => ({}), formToBirthInfo: () => ({}),
     setChartA: noop, setChartB: noop, setFormError: noop, setAnalyzing: noop,
     setAnalysis: (value: string) => { text = value; },
-    setAnalysisError: (value: boolean) => { failed = value; },
+    setAnalysisError: (value: object | null) => { failed = value !== null; },
     setApiMissing: noop, analysisRef: { current: null },
     fetch: async () => ({ status: 200, ok: true, body: new ReadableStream({
       start(controller) { for (const chunk of chunks) controller.enqueue(chunk); controller.close(); },
